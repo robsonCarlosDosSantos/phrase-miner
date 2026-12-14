@@ -32,3 +32,17 @@ python3 tools/make_icons.py   # ícones da PWA a partir do Bit
 
 Preact + TypeScript + Vite; JSZip para o zip. Fontes Press Start 2P e VT323 (SIL OFL, em
 `public/fonts/`). Arte e sons vêm do Phrase Quest.
+
+## Publicar
+
+O site está em https://robsoncarlosdossantos.github.io/phrase-miner/ (GitHub Pages, branch `gh-pages`).
+Para publicar uma versão nova:
+
+```bash
+npm test && npm run build && touch dist/.nojekyll
+cd dist && git init -q -b gh-pages && git add -A && git commit -qm deploy \
+  && git push -f https://github.com/robsonCarlosDosSantos/phrase-miner.git gh-pages; rm -rf .git
+```
+
+(Um workflow do GitHub Actions faria isto sozinho, mas o token do `gh` desta máquina não tem a
+permissão `workflow`.)
