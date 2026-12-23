@@ -7,6 +7,7 @@ import { parseKnownWords } from '../../lib/knownWords';
 import { currentStreak, minerLevel, TROPHIES } from '../../lib/rewards';
 import { download, Panel, play } from '../common';
 import type { Store, VoiceConfig } from '../store';
+import { parseCaseWords } from '../../lib/caseWords';
 
 export function MoreScreen({ store }: { store: Store }) {
   const { stats, words, known } = store.state;
@@ -22,6 +23,19 @@ export function MoreScreen({ store }: { store: Store }) {
       await store.saveKnown({ words: parsed.words, day: parsed.day, importedAt: new Date().toISOString() });
       play('great');
       setMessage(`Vocabulário: ${parsed.words.length} palavras conhecidas.`);
+    } catch (error) {
+      play('try_again');
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const importCases = async (event: Event) => {
+    const file = (event.currentTarget as HTMLInputElement).files?.[0];
+    if (file === undefined) return;
+    try {
+      const added = await store.importCaseWords(parseCaseWords(await file.text()));
+      play(added > 0 ? 'great' : 'ui_confirm');
+      setMessage(added > 0 ? `${added} palavra(s) dos casos na caixa: falta a frase i+1.` : 'Nenhuma palavra nova nos casos.');
     } catch (error) {
       play('try_again');
       setMessage(error instanceof Error ? error.message : String(error));
@@ -98,6 +112,13 @@ export function MoreScreen({ store }: { store: Store }) {
         <label class="btn file-btn">
           IMPORTAR known_words.json
           <input type="file" accept=".json,application/json" onChange={importKnown} />
+        </label>
+        <p class="muted">
+          As palavras que guarda nos casos do jogo ficam em <code>case_words.json</code>, na mesma pasta.
+        </p>
+        <label class="btn file-btn">
+          IMPORTAR case_words.json
+          <input type="file" accept=".json,application/json" onChange={importCases} />
         </label>
       </Panel>
 
