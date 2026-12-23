@@ -7,6 +7,7 @@ import { audioKey, MinerDb } from '../lib/db';
 import { EMPTY_STATS, onIPlus1, onMined, trophyReached, type MinerStats } from '../lib/rewards';
 import type { CartridgeRecord, MinedWord } from '../lib/types';
 import { DEFAULT_MODEL_ID } from '../lib/elevenlabs';
+import { type CaseWord, newWordsFromCases } from '../lib/caseWords';
 
 export interface VoiceConfig {
   apiKey: string;
@@ -177,9 +178,16 @@ export function useStore() {
     return merged.added;
   }, [db, state.words, state.cartridges]);
 
+  /** Palavras guardadas nos casos do jogo (case_words.json). Devolve quantas entraram. */
+  const importCaseWords = useCallback(async (incoming: CaseWord[]) => {
+    const added = newWordsFromCases(state.words, incoming, new Date(), newId);
+    if (added.length > 0) await saveWords(added);
+    return added.length;
+  }, [state.words, saveWords]);
+
   return {
     state, mine, updateWord, deleteWord, saveCartridge, addToCartridge, putAudio, getAudio, saveVoice, saveKnown,
-    importBackup, reward,
+    importBackup, importCaseWords, reward,
   };
 }
 
